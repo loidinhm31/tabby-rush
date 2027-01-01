@@ -161,7 +161,7 @@ jobs:
             -PappVersion="$VERSION" \
             -PappVersionCode="$VERSION_CODE" \
             -PhubOrigin="${APPROVED_HUB_ORIGIN:-https://api-glean-hub.qm-hub-v001.cloud}" \
-            -PhubApiKey="${TABBYRUSH_API_KEY:-XoaJSoximq8EhK06IjXAQCOqKqRtM6qy}" \
+            -PhubApiKey="$TABBYRUSH_API_KEY" \
             --dependency-verification=off
           node scripts/release-security-check.mjs \
             --apk androidApp/build/outputs/apk/release/androidApp-release.apk \
@@ -173,7 +173,7 @@ jobs:
           VERSION: ${{ needs.validate-tag.outputs.version }}
           VERSION_CODE: ${{ needs.validate-tag.outputs.version_code }}
           APPROVED_HUB_ORIGIN: ${{ secrets.APPROVED_HUB_ORIGIN || vars.APPROVED_HUB_ORIGIN || 'https://api-glean-hub.qm-hub-v001.cloud' }}
-          TABBYRUSH_API_KEY: ${{ secrets.TABBYRUSH_API_KEY || vars.TABBYRUSH_API_KEY || 'XoaJSoximq8EhK06IjXAQCOqKqRtM6qy' }}
+          TABBYRUSH_API_KEY: ${{ secrets.TABBYRUSH_API_KEY || vars.TABBYRUSH_API_KEY }}
         run: |
           ./gradlew :androidApp:assembleDebug \
             -PappVersion="$VERSION" \
@@ -351,6 +351,8 @@ jobs:
         shell: pwsh
         env:
           VERSION: ${{ needs.validate-tag.outputs.version }}
+          APPROVED_HUB_ORIGIN: ${{ secrets.APPROVED_HUB_ORIGIN || vars.APPROVED_HUB_ORIGIN }}
+          TABBYRUSH_API_KEY: ${{ secrets.TABBYRUSH_API_KEY || vars.TABBYRUSH_API_KEY }}
         run: |
           powershell.exe -ExecutionPolicy Bypass -File scripts/build-windows-remote-msi.ps1 -Verification off -Version $env:VERSION
       - name: Stage and Require Windows Desktop Artifacts

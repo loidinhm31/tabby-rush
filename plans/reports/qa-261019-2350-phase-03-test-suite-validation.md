@@ -70,7 +70,7 @@ Artifact: `artifact://40` (16 actionable tasks: 16 executed)
 - `dev.tabbyrush.shared.ui.TodoSemanticsTest`: 19 passed
 
 #### 2. Desktop Module (`:desktopApp:test` — 119 tests, 16 suites)
-Command: `APPROVED_HUB_ORIGIN=https://api-glean-hub.qm-hub-v001.cloud TABBYRUSH_API_KEY=XoaJSoximq8EhK06IjXAQCOqKqRtM6qy JAVA_HOME=/home/loidinh/.local/share/jvm/jdk-21 ./gradlew :desktopApp:test --dependency-verification=off --rerun-tasks`
+Command: `APPROVED_HUB_ORIGIN=https://api-glean-hub.qm-hub-v001.cloud TABBYRUSH_API_KEY=<redacted> JAVA_HOME=/home/loidinh/.local/share/jvm/jdk-21 ./gradlew :desktopApp:test --dependency-verification=off --rerun-tasks`
 Artifact: `artifact://46` (20 actionable tasks: 20 executed)
 
 - `dev.tabbyrush.desktop.AppIconAssetsTest`: 4 passed

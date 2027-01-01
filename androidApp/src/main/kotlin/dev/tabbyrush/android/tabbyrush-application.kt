@@ -19,6 +19,7 @@ import dev.tabbyrush.shared.data.AndroidAccountFiles
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
@@ -65,10 +66,14 @@ class TabbyRushApplication : Application(), TaskSurfaceHostOwner {
     private val runtimeMutex = Mutex()
     private var activeRuntime: AccountRuntime? = null
 
+    // Pending account wipes wait on WorkManager, delete files and clear the Keystore, which can take
+    // several seconds. They run off the main thread; anything that opens an account waits for them.
+    private var startupWipes: Job? = null
+
     override fun onCreate() {
         super.onCreate()
         instance = this
-        completePendingWipesOnStartup()
+        startupWipes = applicationScope.launch(Dispatchers.IO) { completePendingWipesSuspend() }
 
         if (BuildConfig.FIREBASE_CONFIGURED) {
             try {
@@ -105,20 +110,26 @@ class TabbyRushApplication : Application(), TaskSurfaceHostOwner {
             return
         }
 
-        val active = readActiveAccountSync()
-        if (active == null) {
-            applicationScope.launch {
+        applicationScope.launch {
+            awaitStartupWipes()
+            val active = readActiveAccountSync()
+            if (active == null) {
                 taskSurfaceRuntimeCoordinator.setSignedOut()
                 try {
                     TaskWidgetUpdater.clearAll(this@TabbyRushApplication)
                 } catch (_: Exception) {}
+                return@launch
             }
-            return
+            checkAndRestoreEstablishedSession()
         }
-
-        applicationScope.launch { checkAndRestoreEstablishedSession() }
     }
 
+    /** Suspends until the wipes started in [onCreate] have finished. */
+    suspend fun awaitStartupWipes() {
+        startupWipes?.join()
+    }
+
+    /** Blocking variant kept for instrumented tests; never call it on the main thread. */
     fun completePendingWipesOnStartup() {
         AndroidAccountStateManager.completePendingWipes(this, accountFiles, syncScheduler, vault, filesDir)
     }
@@ -176,7 +187,12 @@ class TabbyRushApplication : Application(), TaskSurfaceHostOwner {
         }
     }
 
-    suspend fun getOrCreateAccountRuntime(accountKey: AccountKey): AccountRuntime = runtimeMutex.withLock {
+    suspend fun getOrCreateAccountRuntime(accountKey: AccountKey): AccountRuntime {
+        awaitStartupWipes()
+        return getOrCreateAccountRuntimeLocked(accountKey)
+    }
+
+    private suspend fun getOrCreateAccountRuntimeLocked(accountKey: AccountKey): AccountRuntime = runtimeMutex.withLock {
         val userManager = getSystemService(Context.USER_SERVICE) as? UserManager
         if (userManager != null && !userManager.isUserUnlocked) {
             taskSurfaceRuntimeCoordinator.setLocked()

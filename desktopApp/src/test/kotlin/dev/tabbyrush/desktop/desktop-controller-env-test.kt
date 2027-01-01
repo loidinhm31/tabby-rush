@@ -27,7 +27,7 @@ class DesktopControllerEnvTest {
     @Test
     fun testDesktopControllerLoadsCredentialsFromDotEnv() = withMockEnv(
         origin = "https://api-glean-hub.qm-hub-v001.cloud",
-        apiKey = "XoaJSoximq8EhK06IjXAQCOqKqRtM6qy"
+        apiKey = "test-api-key-abc"
     ) {
         val lockFile = File.createTempFile("tabbyrush_ctrl_test", ".lock")
         lockFile.deleteOnExit()
@@ -39,7 +39,7 @@ class DesktopControllerEnvTest {
 
         try {
             assertEquals("https://api-glean-hub.qm-hub-v001.cloud", controller.hubConfig.canonicalOrigin)
-            assertEquals("XoaJSoximq8EhK06IjXAQCOqKqRtM6qy", controller.hubConfig.appApiKey)
+            assertEquals("test-api-key-abc", controller.hubConfig.appApiKey)
             assertEquals(BuildMode.DEBUG, controller.hubConfig.buildMode)
         } finally {
             controller.dispose()
@@ -49,7 +49,7 @@ class DesktopControllerEnvTest {
     @Test
     fun testDesktopControllerReleaseModeLoadsCredentialsFromDotEnv() = withMockEnv(
         origin = "https://api-glean-hub.qm-hub-v001.cloud",
-        apiKey = "XoaJSoximq8EhK06IjXAQCOqKqRtM6qy"
+        apiKey = "test-api-key-abc"
     ) {
         val lockFile = File.createTempFile("tabbyrush_ctrl_rel_test", ".lock")
         lockFile.deleteOnExit()
@@ -61,7 +61,7 @@ class DesktopControllerEnvTest {
 
         try {
             assertEquals("https://api-glean-hub.qm-hub-v001.cloud", controller.hubConfig.canonicalOrigin)
-            assertEquals("XoaJSoximq8EhK06IjXAQCOqKqRtM6qy", controller.hubConfig.appApiKey)
+            assertEquals("test-api-key-abc", controller.hubConfig.appApiKey)
             assertEquals(BuildMode.RELEASE, controller.hubConfig.buildMode)
         } finally {
             controller.dispose()

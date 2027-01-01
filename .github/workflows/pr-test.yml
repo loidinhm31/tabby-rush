@@ -12,7 +12,8 @@ permissions:
 
 env:
   APPROVED_HUB_ORIGIN: ${{ secrets.APPROVED_HUB_ORIGIN || vars.APPROVED_HUB_ORIGIN || 'https://api-glean-hub.qm-hub-v001.cloud' }}
-  TABBYRUSH_API_KEY: ${{ secrets.TABBYRUSH_API_KEY || vars.TABBYRUSH_API_KEY || 'XoaJSoximq8EhK06IjXAQCOqKqRtM6qy' }}
+  # Unit tests never call the Hub, so a placeholder key is enough. Never commit a real key here.
+  TABBYRUSH_API_KEY: ci-placeholder-api-key
 jobs:
   test-shared:
     name: Shared KMP Tests (JVM & Room SQLite)
@@ -57,7 +58,7 @@ jobs:
         run: |
           cat << 'EOF' > .env
           APPROVED_HUB_ORIGIN=https://api-glean-hub.qm-hub-v001.cloud
-          TABBYRUSH_API_KEY=XoaJSoximq8EhK06IjXAQCOqKqRtM6qy
+          TABBYRUSH_API_KEY=ci-placeholder-api-key
           EOF
       - name: Set up JDK 21 (Temurin)
         uses: actions/setup-java@v4
@@ -106,7 +107,7 @@ jobs:
         run: |
           cat << 'EOF' > .env
           APPROVED_HUB_ORIGIN=https://api-glean-hub.qm-hub-v001.cloud
-          TABBYRUSH_API_KEY=XoaJSoximq8EhK06IjXAQCOqKqRtM6qy
+          TABBYRUSH_API_KEY=ci-placeholder-api-key
           EOF
       - name: Set up JDK 21 (Temurin)
         uses: actions/setup-java@v4
@@ -142,7 +143,7 @@ jobs:
       - name: Configure Test Environment DotEnv
         shell: pwsh
         run: |
-          Set-Content -Path .env -Value "APPROVED_HUB_ORIGIN=https://api-glean-hub.qm-hub-v001.cloud`nTABBYRUSH_API_KEY=XoaJSoximq8EhK06IjXAQCOqKqRtM6qy"
+          Set-Content -Path .env -Value "APPROVED_HUB_ORIGIN=https://api-glean-hub.qm-hub-v001.cloud`nTABBYRUSH_API_KEY=ci-placeholder-api-key"
       - name: Set up JDK 21 (Temurin)
         uses: actions/setup-java@v4
         with:

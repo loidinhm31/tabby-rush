@@ -27,6 +27,9 @@ captures/
 *.key
 *keystore*.txt
 keystore_base64.txt
+# Generated repository dumps (they copy every file, including secrets)
+repomix-output.xml
+
 # OS Artifacts
 .DS_Store
 Thumbs.db

@@ -166,7 +166,26 @@ if (Test-Path $cfgFile) {
 
 $distEnv = Join-Path $distDir ".env"
 if (-not (Test-Path $distEnv)) {
-    $defaultEnv = "APPROVED_HUB_ORIGIN=https://api-glean-hub.qm-hub-v001.cloud`nTABBYRUSH_API_KEY=XoaJSoximq8EhK06IjXAQCOqKqRtM6qy`n"
+    # Take the Hub origin and API key from the environment (CI secrets) or the repo's local .env.
+    # Never hard-code the key in this script.
+    $hubOrigin = $env:APPROVED_HUB_ORIGIN
+    $hubApiKey = $env:TABBYRUSH_API_KEY
+    $repoEnv = Join-Path $repoRoot ".env"
+    if ((-not $hubOrigin -or -not $hubApiKey) -and (Test-Path $repoEnv)) {
+        foreach ($envLine in [System.IO.File]::ReadAllLines($repoEnv)) {
+            $trimmed = $envLine.Trim()
+            if ($trimmed -eq "" -or $trimmed.StartsWith("#") -or -not $trimmed.Contains("=")) { continue }
+            $parts = $trimmed.Split("=", 2)
+            $envValue = $parts[1].Trim().Trim('"').Trim("'")
+            if ($parts[0].Trim() -eq "APPROVED_HUB_ORIGIN" -and -not $hubOrigin) { $hubOrigin = $envValue }
+            if ($parts[0].Trim() -eq "TABBYRUSH_API_KEY" -and -not $hubApiKey) { $hubApiKey = $envValue }
+        }
+    }
+    if (-not $hubOrigin) { $hubOrigin = "https://api-glean-hub.qm-hub-v001.cloud" }
+    if (-not $hubApiKey) {
+        throw "TABBYRUSH_API_KEY is not set. Set it in the environment (CI secret) or in the repository .env before packaging."
+    }
+    $defaultEnv = "APPROVED_HUB_ORIGIN=$hubOrigin`nTABBYRUSH_API_KEY=$hubApiKey`n"
     [System.IO.File]::WriteAllText($distEnv, $defaultEnv, $utf8NoBom)
     Write-Host "[PASS] Generated default .env (BOM-free UTF-8)" -ForegroundColor Green
 } else {
